@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090B10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DailyGlow" />
+  <title>DailyGlow</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <main id="screen-home" class="screen active">
+      <header class="top-header">
+        <div>
+          <h1>DailyGlow</h1>
+          <p id="today-label" class="subtitle"></p>
+        </div>
+        <span id="today-badge" class="status-badge">Heute offen</span>
+      </header>
+
+      <div id="install-hint" class="install-hint hidden">
+        <div class="install-hint-text">
+          <strong>Als App speichern:</strong> Tippe in Safari unten auf <strong>Teilen</strong> &rarr; <strong>Zum Home-Bildschirm</strong> für Vollbild &amp; eigenen App-Speicher.
+        </div>
+        <button id="dismiss-install-hint" class="icon-btn-sm" aria-label="Schließen">&times;</button>
+      </div>
+
+      <section id="hero-card" class="card hero-card">
+        <div class="streak-ring-wrap">
+          <svg class="streak-ring" viewBox="0 0 160 160">
+            <defs>
+              <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFB347" />
+                <stop offset="100%" stop-color="#FF8C42" />
+              </linearGradient>
+              <linearGradient id="doneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34D399" />
+                <stop offset="100%" stop-color="#FFB347" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="80" cy="80" r="68" />
+            <circle id="ring-progress" class="ring-progress" cx="80" cy="80" r="68" />
+          </svg>
+          <div class="ring-center">
+            <span class="flame-icon">🔥</span>
+            <span id="streak-count" class="streak-number">0</span>
+            <span id="streak-unit" class="streak-unit">Tage Streak</span>
+          </div>
+        </div>
+
+        <p id="hero-desc" class="hero-desc">
+          Halte jeden Tag Momente fest. Schon ein Foto pro Tag hält deinen Streak lebendig – du kannst aber beliebig viele hinzufügen.
+        </p>
+
+        <div id="seven-day-strip" class="seven-day-strip"></div>
+
+        <div id="today-photos-preview" class="today-photos-preview hidden"></div>
+
+        <div class="hero-actions">
+          <button id="btn-take-photo" class="btn-primary">
+            <span id="btn-take-photo-label">Heutiges Foto aufnehmen</span>
+          </button>
+          <button id="btn-pick-library" class="btn-secondary">
+            <span>Aus Mediathek / Systemkamera</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="stats-row">
+        <button id="tile-record" class="card stat-tile">
+          <span class="tile-icon gold">🏆</span>
+          <strong id="stat-longest" class="tile-value">0 Tage</strong>
+          <span class="tile-label">Rekord-Streak</span>
+        </button>
+        <button id="tile-total" class="card stat-tile">
+          <span class="tile-icon green">🖼️</span>
+          <strong id="stat-total" class="tile-value">0</strong>
+          <span class="tile-label">Gespeicherte Fotos</span>
+        </button>
+      </section>
+    </main>
+
+    <main id="screen-gallery" class="screen">
+      <header class="top-header">
+        <div>
+          <h1>Galerie</h1>
+          <p id="gallery-subtitle" class="subtitle">0 Erinnerungen</p>
+        </div>
+      </header>
+      <div id="gallery-empty" class="card empty-card hidden">
+        <div class="empty-icon">📷</div>
+        <h2>Noch keine Fotos</h2>
+        <p>Deine aufgenommenen Fotos erscheinen hier chronologisch sortiert mit Vollbild-Zoom.</p>
+        <button id="btn-empty-capture" class="btn-primary">Erstes Foto aufnehmen</button>
+      </div>
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </main>
+
+    <main id="screen-progress" class="screen">
+      <header class="top-header">
+        <div>
+          <h1>Fortschritt</h1>
+          <p class="subtitle">Aktivität, Konstanz &amp; Datensicherung</p>
+        </div>
+      </header>
+
+      <section class="stats-row">
+        <div class="card stat-tile static">
+          <span class="tile-icon gold">🔥</span>
+          <strong id="prog-current" class="tile-value">0 Tage</strong>
+          <span class="tile-label">Aktueller Streak</span>
+        </div>
+        <div class="card stat-tile static">
+          <span class="tile-icon green">🏆</span>
+          <strong id="prog-longest" class="tile-value">0 Tage</strong>
+          <span class="tile-label">Rekord-Streak</span>
+        </div>
+      </section>
+
+      <section class="card metric-card">
+        <div>
+          <h3>30-Tage-Konstanz</h3>
+          <p id="prog-consistency-sub" class="subtitle">0 von 30 Tagen aktiv</p>
+        </div>
+        <strong id="prog-consistency-pct" class="pct-value">0%</strong>
+      </section>
+
+      <section class="card calendar-card">
+        <div class="calendar-head">
+          <h3 id="cal-month-label">Monat</h3>
+          <div class="cal-nav">
+            <button id="cal-prev" class="icon-btn-sm" aria-label="Vorheriger Monat">&#8249;</button>
+            <button id="cal-next" class="icon-btn-sm" aria-label="Nächster Monat">&#8250;</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+        </div>
+        <div id="cal-grid" class="cal-grid"></div>
+      </section>
+
+      <section class="card backup-card">
+        <div class="backup-head">
+          <h3>Lokaler Schutz &amp; Backup</h3>
+          <span id="persist-badge" class="persist-badge">Prüfe…</span>
+        </div>
+        <p class="subtitle">
+          Alle Fotos liegen lokal auf deinem Gerät. Für maximale Sicherheit kannst du jederzeit ein komplettes Backup in deine iPhone-„Dateien“-App exportieren.
+        </p>
+        <div class="backup-actions">
+          <button id="btn-export-backup" class="btn-secondary">Backup exportieren</button>
+          <button id="btn-import-backup" class="btn-secondary">Backup wiederherstellen</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home">
+        <span class="nav-ico">✨</span>
+        <span>Heute</span>
+      </button>
+      <button class="nav-btn" data-tab="gallery">
+        <span class="nav-ico">🖼️</span>
+        <span>Galerie</span>
+      </button>
+      <button class="nav-btn" data-tab="progress">
+        <span class="nav-ico">📈</span>
+        <span>Fortschritt</span>
+      </button>
+    </nav>
+
+    <input id="file-picker-input" type="file" accept="image/*" multiple class="hidden" />
+    <input id="backup-import-input" type="file" accept=".json,application/json" class="hidden" />
+
+    <!-- Kamera-Overlay -->
+    <div id="camera-overlay" class="fullscreen-overlay hidden">
+      <div id="camera-live-wrap" class="camera-wrap">
+        <video id="camera-video" playsinline autoplay muted></video>
+        <div class="camera-topbar">
+          <button id="cam-close" class="circle-btn">&times;</button>
+          <button id="cam-flip" class="circle-btn" title="Kamera wechseln">⇄</button>
+        </div>
+        <div class="camera-bottombar">
+          <button id="cam-fallback-btn" class="pill-btn">Mediathek / Systemkamera</button>
+          <button id="cam-shutter" class="shutter-btn" aria-label="Foto aufnehmen"></button>
+        </div>
+      </div>
+
+      <div id="camera-preview-wrap" class="camera-preview-wrap hidden">
+        <img id="camera-preview-img" alt="Vorschau" />
+        <div class="preview-sheet">
+          <h3>Aufnahme übernehmen?</h3>
+          <div class="modal-actions">
+            <button id="cam-retake" class="btn-secondary">Neu aufnehmen</button>
+            <button id="cam-save" class="btn-primary">Speichern</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vollbild-Viewer -->
+    <div id="viewer-overlay" class="fullscreen-overlay hidden">
+      <div id="viewer-stage" class="viewer-stage">
+        <img id="viewer-img" alt="Fotoansicht" />
+      </div>
+      <div id="viewer-topbar" class="viewer-topbar">
+        <button id="viewer-back" class="circle-btn">&#8592;</button>
+        <button id="viewer-menu" class="circle-btn">&#8942;</button>
+      </div>
+      <div id="viewer-bottombar" class="viewer-bottombar">
+        <strong id="viewer-date"></strong>
+        <span id="viewer-name" class="subtitle"></span>
+      </div>
+    </div>
+
+    <!-- Custom Bottom Sheet (Foto-Optionen) -->
+    <div id="options-sheet-backdrop" class="modal-backdrop sheet-backdrop hidden">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <h3 id="sheet-title" class="sheet-title"></h3>
+        <p id="sheet-subtitle" class="subtitle"></p>
+        <div class="sheet-actions">
+          <button id="opt-share" class="sheet-row">In Fotos / Dateien sichern</button>
+          <button id="opt-rename" class="sheet-row">Foto umbenennen</button>
+          <button id="opt-delete" class="sheet-row danger">Foto löschen</button>
+          <button id="opt-cancel" class="sheet-row muted">Abbrechen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Rename Dialog -->
+    <div id="rename-modal-backdrop" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <h3>Foto umbenennen</h3>
+        <p class="subtitle">Aufnahmedatum und Streak bleiben unverändert.</p>
+        <div class="input-wrap">
+          <input id="rename-input" type="text" autocomplete="off" placeholder="Dateiname eingeben" />
+          <span id="rename-ext" class="input-ext">.jpg</span>
+        </div>
+        <p id="rename-hint" class="hint-text"></p>
+        <div class="modal-actions">
+          <button id="rename-cancel" class="btn-secondary">Abbrechen</button>
+          <button id="rename-confirm" class="btn-primary">Umbenennen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Delete Dialog -->
+    <div id="delete-modal-backdrop" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <h3>Foto löschen?</h3>
+        <p class="subtitle">Dieses Foto wird dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</p>
+        <div class="modal-actions">
+          <button id="delete-cancel" class="btn-secondary">Abbrechen</button>
+          <button id="delete-confirm" class="btn-danger">Löschen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
